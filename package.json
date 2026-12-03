@@ -1,0 +1,14 @@
+{
+  "name": "agentforce-service-actions",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "format": "prettier --write \"force-app/**/*.cls\"",
+    "format:check": "prettier --check \"force-app/**/*.cls\""
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "prettier-plugin-apex": "^2.1.4"
+  },
+  "license": "MIT"
+}
