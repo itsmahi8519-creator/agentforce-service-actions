@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run format:check
+
+  apex-tests:
+    # Runs only when RUN_APEX_TESTS is set and an SFDX_AUTH_URL secret exists.
+    if: ${{ vars.RUN_APEX_TESTS == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global @salesforce/cli
+      - name: Authenticate Dev Hub
+        run: |
+          echo "${{ secrets.SFDX_AUTH_URL }}" > auth.txt
+          sf org login sfdx-url --sfdx-url-file auth.txt --alias devhub --set-default-dev-hub
+          rm auth.txt
+      - run: sf org create scratch --definition-file config/project-scratch-def.json --alias ci --set-default --duration-days 1
+      - run: sf project deploy start
+      - run: sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 20
+      - if: always()
+        run: sf org delete scratch --target-org ci --no-prompt
